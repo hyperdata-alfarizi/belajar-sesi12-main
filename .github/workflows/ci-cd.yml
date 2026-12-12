@@ -189,17 +189,17 @@ jobs:
       - name: Setup SSH
         run: |
           install -m 700 -d ~/.ssh
-          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_deploy
-          chmod 600 ~/.ssh/id_deploy
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
           echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
           # Opsi ssh/scp: tanpa prompt password, deteksi koneksi putus
-          printf 'Host *\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n  BatchMode yes\n  ServerAliveInterval 30\n  ServerAliveCountMax 4\n  ConnectTimeout 15\n' > ~/.ssh/config
+          printf 'Host *\n  IdentityFile ~/.ssh/id_ed25519\n  IdentitiesOnly yes\n  BatchMode yes\n  ServerAliveInterval 30\n  ServerAliveCountMax 4\n  ConnectTimeout 15\n' > ~/.ssh/config
           chmod 600 ~/.ssh/config
 
       - name: Copy compose & config ke server
         run: |
-          ssh -p "$DEPLOY_PORT" -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$DEPLOY_DIR'"
-          scp -P "$DEPLOY_PORT" -i ~/.ssh/id_deploy -r docker-compose.yml gateway deploy/deploy.sh \
+          ssh -p "$DEPLOY_PORT" -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$DEPLOY_DIR'"
+          scp -P "$DEPLOY_PORT" -i ~/.ssh/id_ed25519 -r docker-compose.yml gateway deploy/deploy.sh \
             "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_DIR/"
 
       # Konfigurasi & secret dikirim lewat STDIN ssh -> langsung ke proses deploy.sh.
@@ -234,5 +234,5 @@ jobs:
             for v in GATEWAY_HOST_PORT API_HOST_PORT PROMETHEUS_HOST_PORT GRAFANA_HOST_PORT; do
               [[ -n "${!v}" ]] && printf 'export %s=%q\n' "$v" "${!v}"
             done
-          } | ssh -p "$DEPLOY_PORT" -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" \
+          } | ssh -p "$DEPLOY_PORT" -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
                 "cd '$DEPLOY_DIR' && bash deploy.sh"
