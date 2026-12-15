@@ -17,7 +17,7 @@
 #   - Dev server : TIDAK di-deploy (hanya api + gateway); Prometheus & Grafana
 #                  di-install manual -> docs/observability-dev-server.md
 # =====================================================================
-name: ${COMPOSE_PROJECT_NAME:-sesi12}
+name: ${COMPOSE_PROJECT_NAME:-sesi12-fariz}
 
 services:
   db:
